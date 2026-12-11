@@ -1,4 +1,4 @@
-package com.wiremit.transfer.customer;
+package com.wiremit.transfer.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -34,27 +34,33 @@ public class Customer {
         // JPA uses this constructor when it reads a row from PostgreSQL.
     }
 
+    /** Creates a customer entity from the required profile fields. */
     public Customer(String fullName, String email) {
         this.fullName = fullName;
         this.email = email;
     }
 
+    /** Returns the database-generated customer ID. */
     public UUID getId() {
         return id;
     }
 
+    /** Returns the customer's full name. */
     public String getFullName() {
         return fullName;
     }
 
+    /** Returns the customer's email address. */
     public String getEmail() {
         return email;
     }
 
+    /** Returns when this customer record was created. */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
+    /** Sets the creation time when Hibernate first saves the customer. */
     @PrePersist
     private void setCreatedAtBeforeInsert() {
         if (createdAt == null) {

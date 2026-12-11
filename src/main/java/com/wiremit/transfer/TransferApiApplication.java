@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class TransferApiApplication {
 
+    /** Starts the Spring application and its embedded HTTP server. */
     public static void main(String[] args) {
         SpringApplication.run(TransferApiApplication.class, args);
     }

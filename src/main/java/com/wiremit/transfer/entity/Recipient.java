@@ -1,6 +1,5 @@
-package com.wiremit.transfer.recipient;
+package com.wiremit.transfer.entity;
 
-import com.wiremit.transfer.customer.Customer;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -42,32 +41,39 @@ public class Recipient {
         // JPA uses this constructor when it reads a row from PostgreSQL.
     }
 
+    /** Creates a saved destination for the specified customer. */
     public Recipient(Customer customer, String fullName, String mobileNumber) {
         this.customer = customer;
         this.fullName = fullName;
         this.mobileNumber = mobileNumber;
     }
 
+    /** Returns the database-generated recipient ID. */
     public UUID getId() {
         return id;
     }
 
+    /** Returns the customer who owns this recipient. */
     public Customer getCustomer() {
         return customer;
     }
 
+    /** Returns the recipient's name. */
     public String getFullName() {
         return fullName;
     }
 
+    /** Returns the recipient's mobile number. */
     public String getMobileNumber() {
         return mobileNumber;
     }
 
+    /** Returns when this saved recipient was created. */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
+    /** Sets the creation time when Hibernate first saves the recipient. */
     @PrePersist
     private void setCreatedAtBeforeInsert() {
         if (createdAt == null) {

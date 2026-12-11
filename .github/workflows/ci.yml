@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: wiremit_transfers
+          POSTGRES_USER: wiremit_app
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wiremit_app -d wiremit_transfers"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run tests
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/wiremit_transfers
+          DB_USERNAME: wiremit_app
+          DB_PASSWORD: ci-only-password
+        run: bash ./mvnw -B test
+
+  docker-compose-smoke:
+    runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: ci-only-password
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Build and start the API and PostgreSQL containers
+        run: docker compose up --build --detach
+
+      - name: Wait for the API and database health check
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:8080/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker compose logs
+          exit 1
+
+      - name: Stop containers and remove the temporary database volume
+        if: always()
+        run: docker compose down --volumes

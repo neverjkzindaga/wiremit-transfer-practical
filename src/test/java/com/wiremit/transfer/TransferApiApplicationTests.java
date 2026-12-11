@@ -13,6 +13,7 @@ class TransferApiApplicationTests {
     @Autowired
     private ApplicationContext applicationContext;
 
+    /** Confirms Spring can construct the application context and its beans. */
     @Test
     void applicationContextStarts() {
         // Spring injects this only after it has built the application's context.
